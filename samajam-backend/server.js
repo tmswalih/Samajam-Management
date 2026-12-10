@@ -6,6 +6,9 @@ const {
     updateParticipationHandler,
     deleteParticipationHandler
 } = require('./handlers/participation-handler');
+const {
+    createParticipationHistoryHandler
+} = require('./handlers/history-handlers');
 
 const app = express();
 app.use(express.json());
@@ -460,6 +463,11 @@ app.put(
 app.delete(
 '/api/fests/:id/participation-records/:recordId',
 deleteParticipationHandler(pool)
+);
+
+app.get(
+    '/api/fests/:id/participation-history',
+    createParticipationHistoryHandler(pool)
 );
 
 app.get('/', (req, res) => {
