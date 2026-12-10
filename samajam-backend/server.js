@@ -3,7 +3,8 @@ const pool = require('./db');
 const createFestHandler = require('./fest-handler');
 const {
     createParticipationHandler,
-    updateParticipationHandler
+    updateParticipationHandler,
+    deleteParticipationHandler
 } = require('./handlers/participation-handler');
 
 const app = express();
@@ -446,9 +447,20 @@ return res.status(201).json({
 }
 });
 
-app.post('/api/fests/:id/participation-records', createParticipationHandler(pool));
+app.post(
+    '/api/fests/:id/participation-records',
+    createParticipationHandler(pool)
+);
 
-app.put('/api/fests/:id/participation-records/:recordId', updateParticipationHandler(pool));
+app.put(
+    '/api/fests/:id/participation-records/:recordId',
+    updateParticipationHandler(pool)
+);
+
+app.delete(
+'/api/fests/:id/participation-records/:recordId',
+deleteParticipationHandler(pool)
+);
 
 app.get('/', (req, res) => {
   res.send('Samajam Management API is running!');
