@@ -9,6 +9,9 @@ const {
 const {
     createParticipationHistoryHandler
 } = require('./handlers/history-handlers');
+const {
+    createParticipantRecommendationHandler
+} = require('./handlers/recommendation-handler');
 
 const app = express();
 app.use(express.json());
@@ -468,6 +471,11 @@ deleteParticipationHandler(pool)
 app.get(
     '/api/fests/:id/participation-history',
     createParticipationHistoryHandler(pool)
+);
+
+app.get(
+    '/api/fests/:id/participant-recommendations',
+    createParticipantRecommendationHandler(pool)
 );
 
 app.get('/', (req, res) => {
