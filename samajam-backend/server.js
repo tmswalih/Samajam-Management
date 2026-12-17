@@ -42,6 +42,19 @@ app.get('/api/participants', (req, res) => {
   });
 });
 
+app.get('/api/participants/active', (req, res) => {
+  pool.query('SELECT * FROM participants WHERE is_active = 1', (err, results) => {
+      if (err) {
+          console.error('Error fetching active participants:', err.message);
+          return res.status(500).json({
+              error: 'Failed to fetch active participants'
+          });
+      }
+
+      res.json(results);
+  });
+});
+
 app.get('/api/programmes', (req, res) => {
   pool.query('SELECT * FROM programmes', (err, results) => {
       if (err) {
