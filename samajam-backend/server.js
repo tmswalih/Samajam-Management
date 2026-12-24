@@ -82,6 +82,76 @@ app.get('/api/participants/:id', (req,res) => {
     );
 });
 
+app.put('/api/participants/:id', (req, res) => {
+    const participantId = Number(req.params.id);
+    const { participant_name, category, is_active } = req.body;
+
+    if (!Number.isInteger(participantId) || participantId <= 0) {
+        return res.status(400).json({
+            error: 'Invalid participant ID'
+        });
+    }
+
+    if (typeof participant_name !== 'string' || participant_name.trim() === '') {
+        return res.status(400).json({
+            error: 'Invalid participant name'
+        });
+    }
+    if (
+        typeof category !== 'string'){
+            return res.status(400).json({
+                error: 'Invalid category'
+            });
+    }
+    const normalizedCategory = category.trim();
+    if (
+        normalizedCategory === '' ||
+        (normalizedCategory !== 'Senior' && normalizedCategory !== 'Junior')
+    ) {
+        return res.status(400).json({
+            error: 'Invalid category'
+        });
+    }
+
+    if (typeof is_active !== 'boolean') {
+        return res.status(400).json({
+            error: 'Invalid is_active value'
+        });
+    }
+    const participantExistsQuery = 'SELECT * FROM participants WHERE participant_id = ?';
+    pool.query(participantExistsQuery, [participantId], (err, results) => {
+        if (err) {
+            console.error('Error checking participant existence:', err.message);
+            return res.status(500).json({
+                error: 'Failed to check participant existence'
+            });
+        }
+        if (results.length === 0) {
+            return res.status(404).json({
+                error: 'Participant not found'
+            });
+        }
+        pool.query(
+            'UPDATE participants SET participant_name = ?, category = ?, is_active = ? WHERE participant_id = ?',
+            [participant_name.trim(), normalizedCategory, is_active ? 1 : 0, participantId],
+            (err, results) => {
+                if (err) {
+                    console.error('Error updating participant:', err.message);
+                    return res.status(500).json({
+                        error: 'Failed to update participant'
+                    });
+                }
+                res.json({
+                    message: 'Participant updated successfully',
+                    affectedRows: results.affectedRows
+                });
+            }
+        );
+    });
+
+    
+});
+
 app.get('/api/programmes', (req, res) => {
   pool.query('SELECT * FROM programmes', (err, results) => {
       if (err) {
