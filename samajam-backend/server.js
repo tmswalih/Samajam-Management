@@ -55,6 +55,33 @@ app.get('/api/participants/active', (req, res) => {
   });
 });
 
+app.get('/api/participants/:id', (req,res) => {
+    const participantId = Number(req.params.id);
+        if (!Number.isInteger(participantId) || participantId <= 0){
+            return res.status(400).json({
+                error: 'Invalid participant ID'
+            });
+        }
+    pool.query(
+        'SELECT * FROM participants WHERE participant_id = ?',
+        [participantId],
+        (err, results) => {
+            if (err) {
+                console.error('Error fetching participant:', err.message);
+                return res.status(500).json({
+                    error: 'Failed to fetch participant'
+                });
+            }
+            if (results.length === 0) {
+                return res.status(404).json({
+                    error: 'Participant not found'
+                });
+            }
+            res.json(results[0]);
+        }
+    );
+});
+
 app.get('/api/programmes', (req, res) => {
   pool.query('SELECT * FROM programmes', (err, results) => {
       if (err) {
@@ -148,6 +175,8 @@ app.get('/api/fests/:id/programmes', (req, res) => {
         });    
     }); 
 });
+
+
 
 app.post('/api/fests/:id/programmes', async (req, res) => {
     const festId = req.params.id;
