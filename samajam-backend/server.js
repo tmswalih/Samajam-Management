@@ -151,6 +151,46 @@ app.put('/api/participants/:id', (req, res) => {
 
     
 });
+app.delete('/api/participants/:id', (req, res) => {
+    const participantId = Number(req.params.id);
+
+    if (!Number.isInteger(participantId) || participantId <= 0) {
+        return res.status(400).json({
+            error: 'Invalid participant ID'
+        });
+    }
+
+    const participantExistsQuery = 'SELECT * FROM participants WHERE participant_id = ?';
+    pool.query(participantExistsQuery, [participantId], (err, results) => {
+        if (err) {
+            console.error('Error checking participant existence:', err.message);
+            return res.status(500).json({
+                error: 'Failed to check participant existence'
+            });
+        }
+        if (results.length === 0) {
+            return res.status(404).json({
+                error: 'Participant not found'
+            });
+        }
+        pool.query(
+            'UPDATE participants SET is_active = 0 WHERE participant_id = ?',
+            [participantId],
+            (err, results) => {
+                if (err) {
+                    console.error('Error deactivating participant:', err.message);
+                    return res.status(500).json({
+                        error: 'Failed to deactivate participant'
+                    });
+                }
+                res.json({
+                    message: 'Participant deactivated successfully',
+                    affectedRows: results.affectedRows
+                });
+            }
+        );
+    });
+});
 
 app.get('/api/programmes', (req, res) => {
   pool.query('SELECT * FROM programmes', (err, results) => {
