@@ -192,6 +192,76 @@ app.delete('/api/participants/:id', (req, res) => {
     });
 });
 
+app.put('/api/programmes/:id', (req, res) => {
+    const programmeId = Number(req.params.id);
+    const { programme_name, allowed_category, is_active } = req.body;
+
+    if (!Number.isInteger(programmeId) || programmeId <= 0) {
+        return res.status(400).json({
+            error: 'Invalid programme ID'
+        });
+    }
+    
+    if (typeof programme_name !== 'string' ||programme_name.trim() === '') {
+        return res.status(400).json({
+            error: 'Invalid programme name'
+        });
+    }
+    if (typeof allowed_category !== 'string') {
+        return res.status(400).json({
+            error: 'Invalid allowed category'
+        });
+    }
+    const normalizedCategory = allowed_category.trim();
+    if (
+        normalizedCategory === '' ||
+        (normalizedCategory !== 'Senior' &&
+            normalizedCategory !== 'Junior' &&
+            normalizedCategory !== 'Both')
+    ) {
+        return res.status(400).json({
+            error: 'Invalid allowed category'
+        });
+    }
+    if (typeof is_active !== 'boolean') {
+        return res.status(400).json({
+            error: 'Invalid is_active value'
+        });
+    }
+    pool.query(
+        'SELECT programme_id FROM programmes WHERE programme_id = ?',
+        [programmeId],
+        (err, results) => {
+            if (err) {
+                console.error('Error checking programme existence:', err.message);
+                return res.status(500).json({
+                    error: 'Failed to check programme existence'
+                });
+            }
+            if (results.length === 0) {
+                return res.status(404).json({
+                    error: 'Programme not found'
+                });
+            }
+        pool.query(
+            'UPDATE programmes SET programme_name = ?, allowed_category = ?, is_active = ? WHERE programme_id = ?',
+            [programme_name.trim(),normalizedCategory, is_active ? 1 : 0, programmeId],
+            (err, results) => {
+                if (err) {
+                    console.error('Error updating programme:', err.message);
+                    return res.status(500).json({
+                        error: 'Failed to update programme'
+                    });
+                }
+                return res.json({
+                    message: 'Programme updated successfully',
+                    affectedRows: results.affectedRows
+                });
+            }
+        );
+    
+    });
+});
 app.get('/api/programmes', (req, res) => {
   pool.query('SELECT * FROM programmes', (err, results) => {
       if (err) {
