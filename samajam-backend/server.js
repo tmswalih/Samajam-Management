@@ -316,6 +316,62 @@ app.get('/api/programmes', (req, res) => {
   });
 });
 
+app.post('/api/programmes', (req, res) => {
+    const { programme_name, allowed_category, is_active } = req.body;
+
+    if (typeof programme_name !== 'string' ||
+        programme_name.trim() === '' ||
+        programme_name.trim().length > 100) {
+        return res.status(400).json({
+            error: 'Invalid programme name'
+        });
+    }
+    if (typeof allowed_category !== 'string') {
+        return res.status(400).json({
+            error: 'Invalid allowed category'
+        });
+    }
+    const normalizedCategory = allowed_category.trim();
+    if (
+        normalizedCategory === '' ||
+        (normalizedCategory !== 'Senior' &&
+            normalizedCategory !== 'Junior' &&
+            normalizedCategory !== 'Both')
+    ) {
+        return res.status(400).json({
+            error: 'Invalid allowed category'
+        });
+    }
+    if (typeof is_active !== 'boolean') {
+        return res.status(400).json({
+            error: 'Invalid is_active value'
+        });
+    }
+
+    pool.query(
+        'INSERT INTO programmes (programme_name, allowed_category, is_active) VALUES (?, ?, ?)',
+        [programme_name.trim(), normalizedCategory, is_active ? 1 : 0],
+        (err, results) => {
+            
+            if (err) {
+                if (err.code === 'ER_DUP_ENTRY') {
+                    return res.status(409).json({
+                        error: 'Programme already exists'
+                    });
+                }
+                console.error('Error creating programme:', err.message);
+                return res.status(500).json({
+                    error: 'Failed to create programme'
+                });
+            }
+            res.status(201).json({
+                message: 'Programme created successfully',
+                programme_id: results.insertId
+            });
+        }
+    );
+});
+
 app.get('/api/fests', (req, res) => {
   pool.query(`SELECT f.*, t.team_name
  FROM fests f
