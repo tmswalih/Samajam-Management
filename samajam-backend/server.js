@@ -118,7 +118,7 @@ app.put('/api/participants/:id', (req, res) => {
             error: 'Invalid is_active value'
         });
     }
-    const participantExistsQuery = 'SELECT * FROM participants WHERE participant_id = ?';
+    const participantExistsQuery = 'SELECT participant_id FROM participants WHERE participant_id = ?';
     pool.query(participantExistsQuery, [participantId], (err, results) => {
         if (err) {
             console.error('Error checking participant existence:', err.message);
@@ -185,6 +185,47 @@ app.delete('/api/participants/:id', (req, res) => {
                 }
                 res.json({
                     message: 'Participant deactivated successfully',
+                    affectedRows: results.affectedRows
+                });
+            }
+        );
+    });
+});
+
+app.delete('/api/programmes/:id', (req, res) => {
+    const programmeId = Number(req.params.id);
+
+    if (!Number.isInteger(programmeId) || programmeId <= 0) {
+        return res.status(400).json({
+            error: 'Invalid programme ID'
+        });
+    }
+
+    const programmeExistsQuery = 'SELECT programme_id FROM programmes WHERE programme_id = ?';
+    pool.query(programmeExistsQuery, [programmeId], (err, results) => {
+        if (err) {
+            console.error('Error checking programme existence:', err.message);
+            return res.status(500).json({
+                error: 'Failed to check programme existence'
+            });
+        }
+        if (results.length === 0) {
+            return res.status(404).json({
+                error: 'Programme not found'
+            });
+        }
+        pool.query(
+            'UPDATE programmes SET is_active = 0 WHERE programme_id = ?',
+            [programmeId],
+            (err, results) => {
+                if (err) {
+                    console.error('Error deactivating programme:', err.message);
+                    return res.status(500).json({
+                        error: 'Failed to deactivate programme'
+                    });
+                }
+                res.json({
+                    message: 'Programme deactivated successfully',
                     affectedRows: results.affectedRows
                 });
             }
