@@ -372,6 +372,35 @@ app.post('/api/programmes', (req, res) => {
     );
 });
 
+app.get('/api/programmes/:id', (req, res) => {
+    const programmeId = Number(req.params.id);
+
+    if (!Number.isInteger(programmeId) || programmeId <= 0) {
+        return res.status(400).json({
+            error: 'Invalid programme ID'
+        });
+    }
+
+    pool.query(
+        'SELECT * FROM programmes WHERE programme_id = ?',
+        [programmeId],
+        (err, results) => {
+            if (err) {
+                console.error('Error fetching programme:', err.message);
+                return res.status(500).json({
+                    error: 'Failed to fetch programme'
+                });
+            }
+            if (results.length === 0) {
+                return res.status(404).json({
+                    error: 'Programme not found'
+                });
+            }
+            res.json(results[0]);
+        }
+    );
+});
+
 app.get('/api/fests', (req, res) => {
   pool.query(`SELECT f.*, t.team_name
  FROM fests f
